@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { mkdirSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -8,13 +8,17 @@ import { attachDiagnostics, launchHeadlessChrome } from './browser.mjs';
 /**
  * End-to-end verification in headless Chrome.
  *
- * Boots the *built* application (adapter-node output), drives it with a real
- * Chromium instance, and asserts behaviour at the mobile/tablet/desktop matrix.
+ * [INFRA-001] Builds the *current* sources and boots the resulting production
+ * output through `vite preview` (the same build the adapter packages for
+ * deployment), drives it with a real Chromium instance, and asserts behaviour
+ * at the mobile/tablet/desktop matrix. Because the run always rebuilds first,
+ * it can never silently exercise a stale prebuilt directory.
  * Any console error, page exception or failed request fails the run.
  */
 
 const PORT = Number(process.env.VERIFY_PORT ?? 4188);
 const ORIGIN = `http://127.0.0.1:${PORT}`;
+const VITE_BIN = path.resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
 const SCREENSHOT_DIR = path.resolve(process.cwd(), 'verify-artifacts/screens');
 
 const ALL_SCENARIOS = await loadScenarios();
@@ -47,21 +51,40 @@ async function loadScenarios() {
 	return scenarios;
 }
 
-async function startServer() {
-	if (!existsSync(path.resolve(process.cwd(), 'build/index.js'))) {
-		throw new Error('Production build missing. Run `pnpm run build` first.');
-	}
+/** Runs a fresh production build of the current working tree. */
+function runCurrentBuild() {
+	return new Promise((resolve, reject) => {
+		const child = spawn(process.execPath, [VITE_BIN, 'build'], {
+			env: process.env,
+			stdio: ['ignore', 'pipe', 'pipe']
+		});
 
-	const child = spawn(process.execPath, ['build'], {
-		env: {
-			...process.env,
-			PORT: String(PORT),
-			HOST: '127.0.0.1',
-			ORIGIN,
-			BODY_SIZE_LIMIT: '4M'
-		},
-		stdio: ['ignore', 'pipe', 'pipe']
+		let output = '';
+		child.stdout.on('data', (chunk) => (output += chunk.toString()));
+		child.stderr.on('data', (chunk) => (output += chunk.toString()));
+		child.on('error', reject);
+		child.on('exit', (code) => {
+			if (code === 0) resolve();
+			else reject(new Error(`Production build failed (code ${code}):\n${output}`));
+		});
 	});
+}
+
+/**
+ * Builds the current sources, then serves the fresh production output with
+ * `vite preview` — the same bundle `pnpm run build` hands to the adapter.
+ */
+async function startServer() {
+	await runCurrentBuild();
+
+	const child = spawn(
+		process.execPath,
+		[VITE_BIN, 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
+		{
+			env: process.env,
+			stdio: ['ignore', 'pipe', 'pipe']
+		}
+	);
 
 	let output = '';
 	child.stdout.on('data', (chunk) => (output += chunk.toString()));

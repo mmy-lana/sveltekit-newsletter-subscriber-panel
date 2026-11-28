@@ -11,8 +11,9 @@
 	import Pagination from '#lib/components/ui/Pagination.svelte';
 	import { getSubscriberState } from '#lib/state/subscriber.svelte';
 	import { getToastState } from '#lib/state/toast.svelte';
-	import { parseSubscribersCsv } from '#lib/utils/csv-parser';
+	import { parseSubscribersCsv, toSubscribersCsv } from '#lib/utils/csv-parser';
 	import { getSettingsState } from '#lib/state/settings.svelte';
+	import { initialSubscribers } from '#lib/storage/seed-data';
 	import { normalizeEmail } from '#lib/utils/validators';
 
 	const subscriberStore = getSubscriberState();
@@ -20,6 +21,15 @@
 	const settingsStore = getSettingsState();
 
 	const settings = $derived(settingsStore.settings);
+
+	/**
+	 * The bundled seed fixtures are fabricated demo identities. While any of
+	 * them remain in the store, the directory is labelled as demo data.
+	 */
+	const seedSubscriberIds = new Set(initialSubscribers.map((subscriber) => subscriber.id));
+	const hasSeedFixtures = $derived(
+		subscriberStore.items.some((subscriber) => seedSubscriberIds.has(subscriber.id))
+	);
 
 	let isMobileNavOpen = $state(false);
 	let selectedIds = $state<string[]>([]);
@@ -128,6 +138,32 @@
 		);
 	}
 
+	/**
+	 * [DOC-002] Exports the full subscriber directory as an RFC 4180 CSV
+	 * download. `toSubscribersCsv` applies CWE-1236 formula-injection escaping
+	 * to every cell, and the leading UTF-8 BOM keeps spreadsheet apps decoding
+	 * accented names correctly (the importer strips the BOM again on re-import).
+	 */
+	function handleExportCsv(): void {
+		const subscribers = subscriberStore.items;
+		if (subscribers.length === 0) {
+			toastStore.warning('Nothing to export', 'The subscriber list is empty.');
+			return;
+		}
+
+		const csv = '\uFEFF' + toSubscribersCsv(subscribers);
+		const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+		const url = URL.createObjectURL(blob);
+		const anchor = document.createElement('a');
+		anchor.href = url;
+		anchor.download = `subscribers-${new Date().toISOString().slice(0, 10)}.csv`;
+		document.body.appendChild(anchor);
+		anchor.click();
+		anchor.remove();
+		URL.revokeObjectURL(url);
+		toastStore.success('Export complete', `${subscribers.length} subscriber(s) exported as CSV.`);
+	}
+
 	function handleToggleSelect(id: string): void {
 		selectedIds = selectedIds.includes(id)
 			? selectedIds.filter((selectedId) => selectedId !== id)
@@ -229,12 +265,26 @@
 				<Button variant="outline" size="sm" onclick={() => (isImportModalOpen = true)}>
 					Import CSV
 				</Button>
+				<Button variant="outline" size="sm" onclick={handleExportCsv}>Export CSV</Button>
 				<Button variant="primary" size="sm" onclick={openCreateModal}>Add Subscriber</Button>
 			{/snippet}
 		</AdminHeader>
 
 		<main id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 sm:pb-12">
 			<div class="max-w-6xl mx-auto space-y-4">
+				{#if hasSeedFixtures}
+					<aside
+						role="note"
+						aria-label="Demo data notice"
+						class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+					>
+						<span class="font-mono text-xs font-semibold uppercase tracking-wider">Demo data</span>
+						<span class="ml-2">
+							The bundled subscribers are fictional seed fixtures shown for demonstration — not real
+							people or business data.
+						</span>
+					</aside>
+				{/if}
 				<SubscriberFilterBar
 					{filters}
 					availableTags={subscriberStore.allTags}

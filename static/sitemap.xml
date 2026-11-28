@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+	<url>
+		<loc>https://sveltekit-newsletter-subscriber-pan-lake.vercel.app/</loc>
+	</url>
+	<url>
+		<loc>https://sveltekit-newsletter-subscriber-pan-lake.vercel.app/p/the-art-of-minimal-state</loc>
+	</url>
+	<url>
+		<loc>https://sveltekit-newsletter-subscriber-pan-lake.vercel.app/p/bounded-queues-and-abort-signals</loc>
+	</url>
+	<url>
+		<loc>https://sveltekit-newsletter-subscriber-pan-lake.vercel.app/p/reading-the-room-on-open-rates</loc>
+	</url>
+</urlset>

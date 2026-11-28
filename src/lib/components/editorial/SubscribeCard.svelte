@@ -91,7 +91,7 @@
 				{#if supportEmail}
 					Questions? Write to {supportEmail}.
 				{:else}
-					Double opt-in confirmation is sent immediately.
+					You'll be added as pending — subscriptions are stored locally and no confirmation email is sent.
 				{/if}
 			</p>
 		{/if}

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Public publication archive — the reader is intentionally indexable.
+Sitemap: https://sveltekit-newsletter-subscriber-pan-lake.vercel.app/sitemap.xml

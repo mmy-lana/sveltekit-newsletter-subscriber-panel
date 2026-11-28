@@ -582,6 +582,25 @@ test('seed fixtures are internally consistent', () => {
 	assert(initialSettings.publicationName.length > 0, 'publication name present');
 });
 
+// [BUG-001] Seed engagement percentages must follow the documented metric
+// semantics — clickRatePercent is the click-to-open rate (clicks/opens), not
+// clicks/received — and be exactly reproducible from the raw counters.
+test('seed engagement metrics are idempotent under recalculateEngagement', () => {
+	for (const subscriber of initialSubscribers) {
+		const recomputed = recalculateEngagement(subscriber.metrics);
+		assertEqual(
+			recomputed.openRatePercent,
+			subscriber.metrics.openRatePercent,
+			`${subscriber.id} open rate reproducible`
+		);
+		assertEqual(
+			recomputed.clickRatePercent,
+			subscriber.metrics.clickRatePercent,
+			`${subscriber.id} click rate is CTOR (clicks/opens)`
+		);
+	}
+});
+
 test('seed issue markdown renders to non-empty sanitised HTML', () => {
 	for (const issue of initialIssues) {
 		const html = renderEditorialMarkdown(issue.contentMarkdown);

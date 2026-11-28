@@ -660,15 +660,19 @@ export default [
 				'article body renders the stored markdown'
 			);
 
-			// Public subscribe flow writes a pending reader.
+			// Public subscribe flow writes a pending reader and discloses the
+			// local-only semantics honestly (no confirmation email is ever sent).
 			await fillInput(page, '#subscribe-email', 'reader.e2e@example.com');
 			await clickButton(page, 'Subscribe');
 			await waitForStep(
 				page,
-				() => document.body.innerText.includes('Confirmation sent'),
-				'subscribe confirmation'
+				() => document.body.innerText.includes('Subscription saved'),
+				'subscribe saved'
 			);
-			reporter.expect(true, 'public subscribe confirms to the reader');
+			reporter.expect(
+				await page.evaluate(() => document.body.innerText.includes('no confirmation email is sent')),
+				'public subscribe discloses that no confirmation email is sent'
+			);
 
 			// Unknown slug renders an explicit 404 state.
 			await goto(page, '/p/does-not-exist', origin);

@@ -77,7 +77,7 @@ scripts/
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18.18+ or 20+
+- Node.js 22.17+ (required by SvelteKit 3; enforced via the `engines` field in `package.json`)
 - pnpm 9+ or 10+
 
 ### Installation

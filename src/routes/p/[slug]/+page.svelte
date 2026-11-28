@@ -53,13 +53,16 @@
 			notes: 'Subscribed from a dispatch page'
 		});
 
-		toastStore.success('Confirmation sent', `Check ${email} to confirm your subscription.`);
+		toastStore.success('Subscription saved', `${email} was added as pending — no confirmation email is sent.`);
 	}
 </script>
 
 <svelte:head>
 	<title>{issue ? `${issue.title} — ${settings.publicationName}` : settings.publicationName}</title>
 	<meta name="description" content={issue?.excerpt ?? settings.description} />
+	<meta property="og:type" content="article" />
+	<meta property="og:title" content={issue ? issue.title : settings.publicationName} />
+	<meta property="og:description" content={issue?.excerpt ?? settings.description} />
 </svelte:head>
 
 <div class="min-h-screen flex flex-col bg-paper">

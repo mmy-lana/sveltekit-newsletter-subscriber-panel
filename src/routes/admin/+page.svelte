@@ -5,6 +5,7 @@
 	import { getIssueState } from '#lib/state/issue.svelte';
 	import { getSubscriberState } from '#lib/state/subscriber.svelte';
 	import { getSettingsState } from '#lib/state/settings.svelte';
+	import { initialSubscribers } from '#lib/storage/seed-data';
 	import { calculateDashboardMetrics } from '#lib/utils/metrics-calculator';
 	import {
 		formatCurrency,
@@ -21,6 +22,17 @@
 	let isMobileNavOpen = $state(false);
 
 	const settings = $derived(settingsStore.settings);
+
+	/**
+	 * The bundled seed fixtures are fabricated demo identities. While any of
+	 * them remain in the store, every figure on this screen is labelled as demo
+	 * data so it cannot be mistaken for real business data.
+	 */
+	const seedSubscriberIds = new Set(initialSubscribers.map((subscriber) => subscriber.id));
+	const hasSeedFixtures = $derived(
+		subscriberStore.items.some((subscriber) => seedSubscriberIds.has(subscriber.id))
+	);
+	const demoTag = $derived(hasSeedFixtures ? ' · demo data' : '');
 
 	/**
 	 * Metrics are a pure derivation of the two collections, so the dashboard can
@@ -100,6 +112,19 @@
 
 		<main id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 pb-24 lg:pb-12">
 			<div class="max-w-6xl mx-auto space-y-8">
+				{#if hasSeedFixtures}
+					<aside
+						role="note"
+						aria-label="Demo data notice"
+						class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+					>
+						<span class="font-mono text-xs font-semibold uppercase tracking-wider">Demo data</span>
+						<span class="ml-2">
+							The bundled subscribers are fictional seed fixtures shown for demonstration. Audience,
+							engagement, and revenue figures below are illustrative demo data — not real business data.
+						</span>
+					</aside>
+				{/if}
 				<section class="space-y-1">
 					<h2 class="text-2xl md:text-3xl font-serif font-bold text-stone-900 tracking-tight">
 						Overview
@@ -113,23 +138,25 @@
 					<MetricCard
 						title="Active Audience"
 						value={formatNumber(summary.activeSubscribers)}
-						subtitle={`of ${formatNumber(summary.totalSubscribers)} total`}
+						subtitle={`of ${formatNumber(summary.totalSubscribers)} total${demoTag}`}
 						trend={growthTrend}
 					/>
 					<MetricCard
 						title="Paid Members"
 						value={formatNumber(summary.paidSubscribers)}
-						subtitle="paid + founding tiers"
+						subtitle={`paid + founding tiers${demoTag}`}
 					/>
 					<MetricCard
 						title="Avg Open Rate"
 						value={formatPercentFixed(summary.averageOpenRatePercent)}
-						subtitle="issue-weighted"
+						subtitle={`issue-weighted${demoTag}`}
 					/>
 					<MetricCard
 						title="Est. Monthly Revenue"
 						value={formatCurrency(summary.monthlyRevenueEst)}
-						subtitle="active paid tiers"
+						subtitle={hasSeedFixtures
+							? 'estimate from demo data · active paid tiers'
+							: 'active paid tiers'}
 					/>
 				</section>
 

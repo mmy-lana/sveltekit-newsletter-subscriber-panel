@@ -13,6 +13,9 @@ export const initialSettings: PublicationSettings = {
 	enableComments: false
 };
 
+// Engagement percentages follow `recalculateEngagement` semantics (see
+// #lib/utils/metrics-calculator): openRatePercent = opens/received and
+// clickRatePercent = click-to-open rate (clicks/opens), not clicks/received.
 export const initialSubscribers: Subscriber[] = [
 	{
 		id: 'sub-001',
@@ -27,8 +30,8 @@ export const initialSubscribers: Subscriber[] = [
 			emailsOpenedCount: 13,
 			linksClickedCount: 8,
 			lastOpenedAt: '2026-10-01T14:32:00Z',
-			openRatePercent: 92.8,
-			clickRatePercent: 57.1
+			openRatePercent: 92.9,
+			clickRatePercent: 61.5
 		},
 		subscribedAt: '2025-01-15T09:00:00Z',
 		updatedAt: '2026-10-01T14:32:00Z',
@@ -48,7 +51,7 @@ export const initialSubscribers: Subscriber[] = [
 			linksClickedCount: 3,
 			lastOpenedAt: '2026-09-28T18:12:00Z',
 			openRatePercent: 75.0,
-			clickRatePercent: 25.0
+			clickRatePercent: 33.3
 		},
 		subscribedAt: '2025-03-22T11:45:00Z',
 		updatedAt: '2026-09-28T18:12:00Z',
@@ -68,7 +71,7 @@ export const initialSubscribers: Subscriber[] = [
 			linksClickedCount: 1,
 			lastOpenedAt: '2026-09-15T08:20:00Z',
 			openRatePercent: 50.0,
-			clickRatePercent: 12.5
+			clickRatePercent: 25.0
 		},
 		subscribedAt: '2025-06-10T16:20:00Z',
 		updatedAt: '2026-09-15T08:20:00Z',
@@ -128,7 +131,7 @@ export const initialSubscribers: Subscriber[] = [
 			linksClickedCount: 2,
 			lastOpenedAt: '2026-09-30T07:41:00Z',
 			openRatePercent: 63.6,
-			clickRatePercent: 18.2
+			clickRatePercent: 28.6
 		},
 		subscribedAt: '2025-07-02T08:00:00Z',
 		updatedAt: '2026-09-30T07:41:00Z',
@@ -148,7 +151,7 @@ export const initialSubscribers: Subscriber[] = [
 			linksClickedCount: 9,
 			lastOpenedAt: '2026-10-02T06:15:00Z',
 			openRatePercent: 85.7,
-			clickRatePercent: 64.3
+			clickRatePercent: 75.0
 		},
 		subscribedAt: '2025-01-15T09:05:00Z',
 		updatedAt: '2026-10-02T06:15:00Z',
@@ -168,7 +171,7 @@ export const initialSubscribers: Subscriber[] = [
 			linksClickedCount: 3,
 			lastOpenedAt: '2026-09-25T19:03:00Z',
 			openRatePercent: 66.7,
-			clickRatePercent: 33.3
+			clickRatePercent: 50.0
 		},
 		subscribedAt: '2025-09-12T10:30:00Z',
 		updatedAt: '2026-09-25T19:03:00Z',
@@ -208,7 +211,7 @@ export const initialSubscribers: Subscriber[] = [
 			linksClickedCount: 4,
 			lastOpenedAt: '2026-09-29T11:27:00Z',
 			openRatePercent: 80.0,
-			clickRatePercent: 40.0
+			clickRatePercent: 50.0
 		},
 		subscribedAt: '2025-11-30T15:45:00Z',
 		updatedAt: '2026-09-29T11:27:00Z',
@@ -248,7 +251,7 @@ export const initialSubscribers: Subscriber[] = [
 			linksClickedCount: 5,
 			lastOpenedAt: '2026-10-01T09:38:00Z',
 			openRatePercent: 84.6,
-			clickRatePercent: 38.5
+			clickRatePercent: 45.5
 		},
 		subscribedAt: '2025-01-15T09:10:00Z',
 		updatedAt: '2026-10-01T09:38:00Z',
@@ -288,7 +291,7 @@ export const initialSubscribers: Subscriber[] = [
 			linksClickedCount: 2,
 			lastOpenedAt: '2026-09-27T22:04:00Z',
 			openRatePercent: 75.0,
-			clickRatePercent: 50.0
+			clickRatePercent: 66.7
 		},
 		subscribedAt: '2026-09-14T03:22:00Z',
 		updatedAt: '2026-09-27T22:04:00Z',

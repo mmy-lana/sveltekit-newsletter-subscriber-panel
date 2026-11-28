@@ -42,13 +42,16 @@
 			notes: 'Subscribed from the public archive'
 		});
 
-		toastStore.success('Confirmation sent', `Check ${email} to confirm your subscription.`);
+		toastStore.success('Subscription saved', `${email} was added as pending — no confirmation email is sent.`);
 	}
 </script>
 
 <svelte:head>
 	<title>{settings.publicationName} — {settings.tagline}</title>
 	<meta name="description" content={settings.description} />
+	<meta property="og:type" content="website" />
+	<meta property="og:title" content="{settings.publicationName} — {settings.tagline}" />
+	<meta property="og:description" content={settings.description} />
 </svelte:head>
 
 <div class="min-h-screen flex flex-col bg-paper">
